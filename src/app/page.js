@@ -1,8 +1,39 @@
+"use client"
 import Link from "next/link"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { BarChart3, Package, ShoppingCart, TrendingUp } from "lucide-react"
+import axios from "axios"
+import { useEffect, useState } from "react"
+
+const dashboardfetch = async ({setDashboard})=> {
+  try{
+    const res = await axios.get("http://localhost:8080/api/dashboard")
+      console.log(res.data)
+     setDashboard(res.data)
+  }catch(error){
+    console.error(error)
+  }
+}
+
+const masVendidosFetch = async ({setMasVendidos})=> {
+  try{
+    const res = await axios.get("http://localhost:8080/api/productos/masvendidos")
+      console.log(res.data)
+     setMasVendidos(res.data)
+  }catch(error){
+    console.error(error)
+  }
+}
 
 export default function Home() {
+  const [dashboard,setDashboard] = useState([]) 
+  const [masvendidos,setMasVendidos] = useState([])
+  useEffect(()=>{
+      dashboardfetch({setDashboard})
+  },[])
+  useEffect(()=>{
+    masVendidosFetch({setMasVendidos})
+  },[])
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-10 border-b bg-background">
@@ -37,7 +68,7 @@ export default function Home() {
                 <TrendingUp className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">$1,452.00</div>
+                <div className="text-2xl font-bold">{dashboard.ventasHoy ? dashboard.ventasHoy: "0.0"}</div>
                 <p className="text-xs text-muted-foreground">+20.1% desde ayer</p>
               </CardContent>
             </Card>
@@ -47,7 +78,7 @@ export default function Home() {
                 <BarChart3 className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">$8,345.00</div>
+                <div className="text-2xl font-bold">{dashboard.ventasSemanales ? dashboard.ventasSemanales: "0.0"}</div>
                 <p className="text-xs text-muted-foreground">+12.3% desde la semana pasada</p>
               </CardContent>
             </Card>
@@ -57,7 +88,7 @@ export default function Home() {
                 <Package className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">124</div>
+                <div className="text-2xl font-bold">{dashboard.productosVendidosHoy ? dashboard.productosVendidosHoy: "0.0"}</div>
                 <p className="text-xs text-muted-foreground">+5.2% desde ayer</p>
               </CardContent>
             </Card>
@@ -67,7 +98,7 @@ export default function Home() {
                 <Package className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">532</div>
+                <div className="text-2xl font-bold">{dashboard.productosEnInventario ? dashboard.productosEnInventario: "0.0"}</div>
                 <p className="text-xs text-muted-foreground">12 productos con bajo stock</p>
               </CardContent>
             </Card>
@@ -108,20 +139,14 @@ export default function Home() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {[
-                    { name: "Camiseta Básica", category: "Ropa", sold: 45, stock: 120 },
-                    { name: "Pantalón Vaquero", category: "Ropa", sold: 38, stock: 85 },
-                    { name: "Zapatillas Deportivas", category: "Calzado", sold: 32, stock: 64 },
-                    { name: "Bolso de Mano", category: "Accesorios", sold: 28, stock: 42 },
-                    { name: "Gorra Ajustable", category: "Accesorios", sold: 25, stock: 78 },
-                  ].map((product) => (
-                    <div key={product.name} className="flex items-center justify-between">
+                  {masvendidos.map((product) => (
+                    <div key={product.nombre} className="flex items-center justify-between">
                       <div>
-                        <p className="font-medium">{product.name}</p>
-                        <p className="text-sm text-muted-foreground">{product.category}</p>
+                        <p className="font-medium">{product.nombre}</p>
+                        {/* <p className="text-sm text-muted-foreground">{product.category}</p> */}
                       </div>
                       <div className="text-right">
-                        <p className="font-medium">{product.sold} vendidos</p>
+                        <p className="font-medium">{product.totalVendidos} vendidos</p>
                         <p className="text-sm text-muted-foreground">{product.stock} en stock</p>
                       </div>
                     </div>
